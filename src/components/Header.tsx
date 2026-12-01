@@ -1,51 +1,49 @@
 import React from 'react';
-import { Shield, ShieldAlert, Activity, Database, Server, Key, AlertTriangle, PlayCircle } from 'lucide-react';
-import { HospitalFacility, DDoSTrafficStats } from '../types';
+import { Shield, Lock, ShieldCheck, LogOut, User } from 'lucide-react';
+import { AuthUser, HospitalFacility, SystemOverview } from '../types';
 
 interface HeaderProps {
+  user: AuthUser;
   facilities: HospitalFacility[];
   selectedFacility: string;
   onSelectFacility: (id: string) => void;
-  ddosStats: DDoSTrafficStats | null;
-  ransomwareActive: boolean;
-  onOpenDrillModal: () => void;
-  activeIncidentsCount: number;
+  overview: SystemOverview | null;
+  onLogout: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  user,
   facilities,
   selectedFacility,
   onSelectFacility,
-  ddosStats,
-  ransomwareActive,
-  onOpenDrillModal,
-  activeIncidentsCount
+  overview,
+  onLogout,
 }) => {
-  const currentHospital = facilities.find(f => f.id === selectedFacility);
-
   return (
     <header className="bg-[#0b2038] text-white border-b border-[#1e3a5f] shadow-sm select-none">
       {/* Topmost Institution Status Bar */}
-      <div className="bg-[#071526] px-4 py-1 text-xs flex items-center justify-between border-b border-[#132d4e] text-slate-400">
-        <div className="flex items-center space-x-4">
+      <div className="bg-[#071526] px-4 py-1 text-xs flex flex-wrap items-center justify-between border-b border-[#132d4e] text-slate-400 gap-2">
+        <div className="flex items-center space-x-3">
           <span className="font-semibold text-slate-300 tracking-wider">MEDILINK HEALTH SYSTEM</span>
           <span className="text-slate-500">|</span>
-          <span>Regional Healthcare Cyber Resilience Operations Center (C-SOC)</span>
+          <span>Enterprise Hospital Management & EHR Suite</span>
           <span className="text-slate-500">|</span>
           <span className="text-emerald-400 flex items-center">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block mr-1.5 animate-pulse"></span>
-            HIPAA Security Rule §164.312 Compliant
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block mr-1.5 animate-pulse" />
+            HIPAA §164.312 Compliant
           </span>
         </div>
         <div className="flex items-center space-x-4 font-mono text-[11px]">
           <span>NETWORK: 6 HOSPITALS / 14 DIAGNOSTIC LABS</span>
           <span className="text-slate-500">•</span>
-          <span className="text-slate-300">SYSTEM TIME (UTC-5): {new Date().toLocaleTimeString()}</span>
+          <span className="text-slate-300">
+            AUDIT CHAIN: {overview?.security.auditChainValid !== false ? 'VERIFIED' : 'ALERT'} ({overview?.security.auditEntries ?? 0})
+          </span>
         </div>
       </div>
 
       {/* Main Header Bar */}
-      <div className="px-4 py-2.5 flex items-center justify-between">
+      <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-[#143154] border border-[#254d7d] rounded text-sky-400 flex items-center justify-center">
             <Shield className="w-6 h-6" />
@@ -54,11 +52,11 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center space-x-2">
               <h1 className="text-base font-bold tracking-tight text-white uppercase">MediLink Health</h1>
               <span className="bg-sky-950 text-sky-300 text-[10px] font-semibold px-2 py-0.5 rounded border border-sky-800">
-                CYBER RESILIENCE SUITE
+                CLINICAL HMS
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Distributed Hospital Infrastructure • DDoS Protection • Ransomware FIM & WORM • JIT Access
+              Patients • Physicians • Appointments • Clinical Staff • Encrypted EHR
             </p>
           </div>
         </div>
@@ -85,41 +83,32 @@ export const Header: React.FC<HeaderProps> = ({
           </select>
         </div>
 
-        {/* Right Status Badges & Drill Button */}
-        <div className="flex items-center space-x-3">
-          {/* Edge DDoS indicator */}
-          <div className={`px-2.5 py-1 rounded border text-xs flex items-center space-x-1.5 ${
-            ddosStats?.mitigationActive 
-              ? 'bg-rose-950/80 border-rose-700 text-rose-300 animate-pulse'
-              : 'bg-[#10243d] border-[#1d4068] text-slate-300'
-          }`}>
-            <Activity className="w-3.5 h-3.5" />
-            <span>WAF / DDOS:</span>
-            <span className={`font-semibold ${ddosStats?.mitigationActive ? 'text-rose-400' : 'text-emerald-400'}`}>
-              {ddosStats?.mitigationActive ? 'MITIGATING' : 'PROTECTED'}
-            </span>
+        {/* Right Security Badges & User Profile */}
+        <div className="flex items-center space-x-2.5">
+          <div className="hidden xl:flex items-center space-x-1.5 px-2.5 py-1 rounded border bg-[#10243d] border-[#1d4068] text-slate-300 text-xs">
+            <Lock className="w-3.5 h-3.5 text-emerald-400" />
+            <span>AES-256-GCM</span>
+          </div>
+          <div className="hidden xl:flex items-center space-x-1.5 px-2.5 py-1 rounded border bg-[#10243d] border-[#1d4068] text-slate-300 text-xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+            <span>WAF + CSRF</span>
           </div>
 
-          {/* FIM / Ransomware indicator */}
-          <div className={`px-2.5 py-1 rounded border text-xs flex items-center space-x-1.5 ${
-            ransomwareActive
-              ? 'bg-rose-950/80 border-rose-700 text-rose-300 animate-pulse'
-              : 'bg-[#10243d] border-[#1d4068] text-slate-300'
-          }`}>
-            <Database className="w-3.5 h-3.5" />
-            <span>EMR / FIM:</span>
-            <span className={`font-semibold ${ransomwareActive ? 'text-rose-400' : 'text-emerald-400'}`}>
-              {ransomwareActive ? 'INTEGRITY ALERT' : 'HASHES MATCH'}
-            </span>
+          <div className="flex items-center space-x-2 bg-[#122842] px-2.5 py-1 rounded border border-[#20436d]">
+            <User className="w-3.5 h-3.5 text-sky-300" />
+            <div className="leading-tight">
+              <div className="text-xs font-semibold text-white">{user.fullName}</div>
+              <div className="text-[10px] font-mono text-sky-300">{user.role}</div>
+            </div>
           </div>
 
-          {/* Drill Launcher CTA */}
           <button
-            onClick={onOpenDrillModal}
-            className="flex items-center space-x-1.5 bg-rose-700 hover:bg-rose-600 active:bg-rose-800 text-white text-xs font-semibold px-3 py-1.5 rounded transition shadow-sm border border-rose-500"
+            onClick={onLogout}
+            className="flex items-center space-x-1 bg-slate-800 hover:bg-rose-700 text-slate-200 hover:text-white text-xs font-medium px-2.5 py-1.5 rounded border border-slate-600 hover:border-rose-500 transition"
+            title="Sign out and terminate session"
           >
-            <PlayCircle className="w-4 h-4" />
-            <span>SIMULATE ATTACK DRILL</span>
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
           </button>
         </div>
       </div>

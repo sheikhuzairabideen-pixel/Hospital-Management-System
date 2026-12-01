@@ -20,6 +20,10 @@ dist/
 .env.test.local
 .env.production.local
 
+# Runtime HMS encryption key and local database store
+server/data/.hms.key
+server/data/hms-store.json
+
 # Log files
 npm-debug.log*
 yarn-debug.log*
